@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="VaultDrive — Your personal digital wallet and cloud storage. Upload, organize, and manage all your files securely.">
+  <meta name="theme-color" content="#070b12">
+  <title>VaultDrive — Personal Digital Wallet</title>
+
+  <!-- Design System -->
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+
+  <style>
+    /* Inline critical overrides */
+    .modal-backdrop { display: none; }
+    .drop-overlay   { display: none; }
+    #bulkBar         { display: none; }
+    #dashboardSection { }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════
+     DROP OVERLAY (shown when dragging files over window)
+═══════════════════════════════════════════════════════ -->
+<div class="drop-overlay" id="dropOverlay">
+  <div class="drop-zone-visual">
+    <div class="drop-zone-icon">
+      <svg width="56" height="56" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="17 8 12 3 7 8"/>
+        <line x1="12" y1="3" x2="12" y2="15"/>
+      </svg>
+    </div>
+    <div class="drop-zone-title">Drop files to upload</div>
+    <div class="drop-zone-subtitle">All file types supported</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     APP SHELL
+═══════════════════════════════════════════════════════ -->
+<div id="app">
+
+  <!-- ── Sidebar ────────────────────────────────────── -->
+  <aside class="sidebar" role="navigation" aria-label="Main navigation">
+    <!-- Logo -->
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="white" stroke-width="2">
+          <rect x="3" y="11" width="18" height="11" rx="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          <circle cx="12" cy="16" r="1" fill="white"/>
+        </svg>
+      </div>
+      <div>
+        <div class="sidebar-logo-text">VaultDrive</div>
+        <div class="sidebar-logo-tag">Personal Wallet</div>
+      </div>
+    </div>
+
+    <!-- Upload Button -->
+    <button class="sidebar-upload-btn" id="uploadBtnSidebar" aria-label="Upload files">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      New upload
+    </button>
+
+    <!-- Nav -->
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">My Drive</div>
+
+      <div class="nav-item active" data-nav="all" data-nav-label="All files" role="button" tabindex="0" id="nav-all">
+        <span class="nav-item-icon">
+          <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+          </svg>
+        </span>
+        All files
+        <span class="nav-item-count" id="nav-all-count">0</span>
+      </div>
+
+      <div class="sidebar-section-label">Categories</div>
+
+      <div class="nav-item" data-nav="image" data-nav-label="Photos &amp; Images" role="button" tabindex="0" id="nav-image">
+        <span class="nav-item-icon" style="color:#10b981">
+          <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
+          </svg>
+        </span>
+        Photos &amp; Images
+        <span class="nav-item-count" id="nav-image-count">0</span>
+      </div>
+
+      <div class="nav-item" data-nav="doc" data-nav-label="Documents" role="button" tabindex="0" id="nav-doc">
+        <span class="nav-item-icon" style="color:#3b82f6">
+          <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+        </span>
+        Documents
+        <span class="nav-item-count" id="nav-doc-count">0</span>
+      </div>
+
+      <div class="nav-item" data-nav="video" data-nav-label="Videos" role="button" tabindex="0" id="nav-video">
+        <span class="nav-item-icon" style="color:#a855f7">
+          <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path d="m15 10 4.553-2.276A1 1 0 0 1 21 8.677v6.646a1 1 0 0 1-1.447.894L15 14"/>
+            <rect x="1" y="6" width="14" height="12" rx="2"/>
+          </svg>
+        </span>
+        Videos
+        <span class="nav-item-count" id="nav-video-count">0</span>
+      </div>
+
+      <div class="nav-item" data-nav="audio" data-nav-label="Audio" role="button" tabindex="0" id="nav-audio">
+        <span class="nav-item-icon" style="color:#f97316">
+          <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path d="M9 18V5l12-2v13"/>
+            <circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+          </svg>
+        </span>
+        Audio
+        <span class="nav-item-count" id="nav-audio-count">0</span>
+      </div>
+
+      <div class="nav-item" data-nav="archive" data-nav-label="Archives" role="button" tabindex="0" id="nav-archive">
+        <span class="nav-item-icon" style="color:#eab308">
+          <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>
+          </svg>
+        </span>
+        Archives
+        <span class="nav-item-count" id="nav-archive-count">0</span>
+      </div>
+
+      <div class="nav-item" data-nav="code" data-nav-label="Code" role="button" tabindex="0" id="nav-code">
+        <span class="nav-item-icon" style="color:#06b6d4">
+          <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+          </svg>
+        </span>
+        Code files
+        <span class="nav-item-count" id="nav-code-count">0</span>
+      </div>
+
+      <div class="nav-item" data-nav="other" data-nav-label="Other" role="button" tabindex="0" id="nav-other">
+        <span class="nav-item-icon">
+          <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>
+          </svg>
+        </span>
+        Other
+        <span class="nav-item-count" id="nav-other-count">0</span>
+      </div>
+
+      <div class="sidebar-section-label">Library</div>
+
+      <div class="nav-item" data-nav="starred" data-nav-label="Starred" role="button" tabindex="0" id="nav-starred">
+        <span class="nav-item-icon" style="color:#f59e0b">
+          <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+        </span>
+        Starred
+        <span class="nav-item-count" id="nav-starred-count">0</span>
+      </div>
+
+      <div class="nav-item" data-nav="trash" data-nav-label="Trash" role="button" tabindex="0" id="nav-trash">
+        <span class="nav-item-icon" style="color:#6b7280">
+          <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="m19 6-.867 12.142A2 2 0 0 1 16.138 20H7.862a2 2 0 0 1-1.995-1.858L5 6"/>
+            <path d="M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+          </svg>
+        </span>
+        Trash
+      </div>
+    </nav>
+
+    <!-- Storage Bar -->
+    <div class="sidebar-storage">
+      <div class="storage-info">
+        <span class="storage-label">Storage</span>
+        <span class="storage-percent" id="storagePercent">0%</span>
+      </div>
+      <div class="storage-bar-track">
+        <div class="storage-bar-fill" id="storageBarFill" style="width:0%"></div>
+      </div>
+      <div class="storage-detail">
+        <span id="storageLabel">0 B of 15 GB</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main Container ─────────────────────────────── -->
+  <div class="main-container">
+
+    <!-- ── Topbar ───────────────────────────────────── -->
+    <header class="topbar" role="banner">
+      <!-- Mobile menu toggle -->
+      <button class="icon-btn" id="menuToggle" aria-label="Toggle sidebar" style="display:none">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+
+      <!-- Breadcrumb -->
+      <div class="topbar-breadcrumb">
+        <span class="topbar-breadcrumb-root">My Drive</span>
+        <span class="topbar-breadcrumb-sep" id="breadcrumbSep" style="display:none">/</span>
+        <span class="topbar-breadcrumb-current" id="breadcrumbCurrent"></span>
+      </div>
+
+      <!-- Search -->
+      <div class="search-container">
+        <span class="search-icon">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+        </span>
+        <input
+          type="search"
+          class="search-input"
+          id="searchInput"
+          placeholder="Search files by name, type, or date…"
+          autocomplete="off"
+          aria-label="Search files"
+        >
+        <button class="search-clear" id="searchClear" aria-label="Clear search">
+          <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Actions -->
+      <div class="topbar-actions">
+        <!-- View Toggle -->
+        <div class="view-toggle" role="group" aria-label="View mode">
+          <button class="view-btn active" id="viewGrid" title="Grid view" aria-pressed="true">
+            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+              <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+            </svg>
+          </button>
+          <button class="view-btn" id="viewList" title="List view" aria-pressed="false">
+            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/>
+              <line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/>
+              <line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Sort -->
+        <select class="sort-select" id="sortSelect" aria-label="Sort files">
+          <option value="date-desc">Newest first</option>
+          <option value="date-asc">Oldest first</option>
+          <option value="name-asc">Name A–Z</option>
+          <option value="name-desc">Name Z–A</option>
+          <option value="size-desc">Largest first</option>
+          <option value="size-asc">Smallest first</option>
+        </select>
+
+        <!-- Cloud Sync Status Badge -->
+        <div class="sync-badge" id="syncStatusBadge" title="Connecting to Wapka cloud…" aria-live="polite" aria-label="Sync status">
+          <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+          </svg>
+        </div>
+
+        <!-- Theme Toggle -->
+        <button class="icon-btn theme-toggle-btn" id="themeToggleBtn" title="Toggle light / dark mode" aria-label="Toggle theme">
+          <!-- Sun icon (shown in dark mode) -->
+          <svg class="theme-icon-sun" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          <!-- Moon icon (shown in light mode) -->
+          <svg class="theme-icon-moon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="display:none">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+
+        <!-- Upload -->
+        <button class="upload-btn-top" id="uploadBtnTop" aria-label="Upload files">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          Upload
+        </button>
+
+        <!-- Avatar -->
+        <div class="user-avatar" title="Account" role="button" tabindex="0">V</div>
+      </div>
+    </header>
+    <!-- ── Offline Diagnostic Banner ───────────────────── -->
+    <div id="offlineBanner" class="offline-banner" style="display:none" role="alert" aria-live="assertive">
+      <div class="offline-banner-icon">
+        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <line x1="1" y1="1" x2="23" y2="23"/>
+          <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.56 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/>
+        </svg>
+      </div>
+      <div class="offline-banner-body">
+        <div class="offline-banner-title" id="offlineBannerTitle">Could not connect to Wapka</div>
+        <div class="offline-banner-detail" id="offlineBannerDetail"></div>
+        <div class="offline-banner-fix" id="offlineBannerFix"></div>
+      </div>
+      <div class="offline-banner-actions">
+        <button class="btn btn-sm btn-primary" id="offlineRetryBtn">
+          <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+          Retry
+        </button>
+        <button class="icon-btn" id="offlineDismissBtn" title="Dismiss" aria-label="Dismiss offline banner">
+          <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- ── Main Content ──────────────────────────────── -->
+    <main class="main-content" role="main" id="mainContent">
+
+      <!-- Dashboard Section (only on "All files") -->
+      <section id="dashboardSection" aria-label="Storage overview">
+        <!-- Stats Cards -->
+        <div class="section-header">
+          <div>
+            <div class="section-title">Storage overview</div>
+          </div>
+        </div>
+        <div class="stats-grid" id="dashboardStats">
+          <!-- rendered by app.js -->
+        </div>
+
+        <!-- Recent files / Quick Access -->
+        <div class="section-header">
+          <div>
+            <div class="section-title">Recent files</div>
+          </div>
+          <span class="section-action" data-nav="all" role="button" tabindex="0">See all</span>
+        </div>
+        <div class="quick-access-grid" id="quickAccessGrid">
+          <!-- rendered by app.js -->
+        </div>
+
+        <!-- Divider -->
+        <div style="height:1px;background:var(--border-subtle);margin:8px 0 24px"></div>
+
+        <div class="section-header">
+          <div>
+            <div class="section-title">All files</div>
+            <div class="section-subtitle" id="fileCountLabel"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Non-dashboard header -->
+      <div id="categoryHeader" style="display:none" class="section-header">
+        <div>
+          <div class="section-title" id="categoryTitle">Files</div>
+          <div class="section-subtitle" id="fileCountLabel2"></div>
+        </div>
+      </div>
+
+      <!-- Filter / Type chips -->
+      <div class="filter-bar" id="filterBar">
+        <span class="filter-chip active" data-filter-type="all">All types</span>
+        <span class="filter-chip" data-filter-type="image">Images</span>
+        <span class="filter-chip" data-filter-type="doc">Documents</span>
+        <span class="filter-chip" data-filter-type="video">Videos</span>
+        <span class="filter-chip" data-filter-type="audio">Audio</span>
+        <span class="filter-chip" data-filter-type="archive">Archives</span>
+        <span class="filter-chip" data-filter-type="code">Code</span>
+      </div>
+
+      <!-- Files Container -->
+      <div id="filesContainer" aria-live="polite" aria-label="Files">
+        <!-- Rendered by app.js -->
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     BULK ACTION BAR
+═══════════════════════════════════════════════════════ -->
+<div class="bulk-bar" id="bulkBar" role="toolbar" aria-label="Bulk actions">
+  <span class="bulk-bar-count" id="bulkCount">0 files selected</span>
+  <div class="bulk-bar-sep"></div>
+  <button class="btn btn-secondary btn-sm" id="bulkDeselectBtn">Deselect all</button>
+  <button class="btn btn-danger btn-sm" id="bulkDeleteBtn">
+    <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <polyline points="3 6 5 6 21 6"/>
+      <path d="m19 6-.867 12.142A2 2 0 0 1 16.138 20H7.862a2 2 0 0 1-1.995-1.858L5 6"/>
+    </svg>
+    Move to trash
+  </button>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     HIDDEN FILE INPUT
+═══════════════════════════════════════════════════════ -->
+<input type="file" id="fileInput" class="sr-only" multiple accept="*/*" aria-label="File input">
+
+<!-- ═══════════════════════════════════════════════════════
+     TOAST CONTAINER
+═══════════════════════════════════════════════════════ -->
+<div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="false"></div>
+
+<!-- ═══════════════════════════════════════════════════════
+     UPLOAD MODAL
+═══════════════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="uploadModal" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h2 class="modal-title" id="uploadModalTitle">Upload files</h2>
+      <button class="modal-close" aria-label="Close">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <!-- Drop zone -->
+      <div class="upload-dropzone" id="uploadZone" role="button" tabindex="0" aria-label="Drop files here or click to browse">
+        <div class="upload-dropzone-icon">
+          <svg width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <div class="upload-dropzone-title">Drop files here</div>
+        <div class="upload-dropzone-sub">or <span id="browseFiles" role="button" tabindex="0">browse files</span> from your device</div>
+      </div>
+
+      <!-- Progress list -->
+      <div class="upload-progress-list" id="uploadProgressList"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary modal-close">Cancel</button>
+      <button class="btn btn-primary" id="uploadModalUploadBtn">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        Choose files
+      </button>
+      <button class="btn btn-primary" id="uploadDoneBtn" style="display:none">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        Done
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     PREVIEW MODAL
+═══════════════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="previewModal" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h2 class="modal-title truncate" id="previewTitle" style="max-width:380px"></h2>
+      <button class="modal-close" aria-label="Close">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div id="previewContent"></div>
+      <!-- File info strip -->
+      <div class="preview-file-info">
+        <div class="preview-file-meta">
+          <div class="preview-meta-item">
+            <div class="preview-meta-label">Filename</div>
+            <div class="preview-meta-value truncate" id="previewMetaName" style="max-width:180px"></div>
+          </div>
+          <div class="preview-meta-item">
+            <div class="preview-meta-label">Size</div>
+            <div class="preview-meta-value" id="previewMetaSize"></div>
+          </div>
+          <div class="preview-meta-item">
+            <div class="preview-meta-label">Type</div>
+            <div class="preview-meta-value" id="previewMetaType"></div>
+          </div>
+          <div class="preview-meta-item">
+            <div class="preview-meta-label">Uploaded</div>
+            <div class="preview-meta-value" id="previewMetaDate"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary modal-close">Close</button>
+      <button class="btn btn-primary" id="previewDownloadBtn">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Download
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     RENAME MODAL
+═══════════════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="renameModal" role="dialog" aria-modal="true" aria-labelledby="renameModalTitle">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="renameModalTitle">Rename file</h2>
+      <button class="modal-close" aria-label="Close">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label" for="renameInput">New filename</label>
+        <input
+          type="text"
+          class="form-input"
+          id="renameInput"
+          placeholder="Enter new filename…"
+          autocomplete="off"
+          aria-label="New filename"
+        >
+        <span class="form-hint">Include the file extension (e.g. document.pdf)</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary modal-close">Cancel</button>
+      <button class="btn btn-primary" id="renameConfirmBtn">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        Save changes
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     DELETE CONFIRM MODAL
+═══════════════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="deleteModalTitle">Move to trash</h2>
+      <button class="modal-close" aria-label="Close">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="danger-box">
+        <div class="danger-box-icon">
+          <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+            <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+        </div>
+        <div class="danger-box-text">
+          Are you sure you want to move <strong id="deleteFileName">"this file"</strong> to the trash?
+          You can restore it later from the Trash section.
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary modal-close">Cancel</button>
+      <button class="btn btn-danger" id="deleteConfirmBtn">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="m19 6-.867 12.142A2 2 0 0 1 16.138 20H7.862a2 2 0 0 1-1.995-1.858L5 6"/>
+        </svg>
+        Move to trash
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCRIPTS
+═══════════════════════════════════════════════════════ -->
+<!-- Wapka native file list injection. Processed server-side by Wapka. -->
+<script type="application/json" id="wapka-files">
+[
+  :filelist: d=0, o=tu, l=100 ::
+  {
+    "id": "%id%",
+    "name": "%name%",
+    "size": "%size%",
+    "url": "%url%",
+    "type": "%type%"
+  },
+  :: :/filelist:
+  null
+]
+</script>
+
+<script src="js/config.js"></script>
+<script src="js/wapka.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/search.js"></script>
+<script src="js/upload.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+
+<script>
+  // Responsive: show hamburger on mobile
+  function checkMobile() {
+    const toggle = document.getElementById('menuToggle');
+    if (toggle) toggle.style.display = window.innerWidth <= 768 ? 'flex' : 'none';
+  }
+  checkMobile();
+  window.addEventListener('resize', checkMobile);
+
+  // Breadcrumb separator visibility
+  const navItems = document.querySelectorAll('[data-nav]');
+  navItems.forEach(item => {
+    item.addEventListener('click', () => {
+      const sep = document.getElementById('breadcrumbSep');
+      const label = item.dataset.navLabel || '';
+      if (sep) sep.style.display = label ? 'inline' : 'none';
+
+      // Sync dashboard section visibility
+      const dashSection = document.getElementById('dashboardSection');
+      const catHeader = document.getElementById('categoryHeader');
+      if (dashSection) dashSection.style.display = item.dataset.nav === 'all' ? '' : 'none';
+      if (catHeader) {
+        catHeader.style.display = item.dataset.nav !== 'all' ? '' : 'none';
+        const catTitle = document.getElementById('categoryTitle');
+        if (catTitle) catTitle.textContent = label;
+      }
+    });
+  });
+
+  // Rename on Enter key
+  document.getElementById('renameInput')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('renameConfirmBtn')?.click();
+  });
+
+  // ── Theme Toggle ──────────────────────────────────────────
+  (function initTheme() {
+    const btn       = document.getElementById('themeToggleBtn');
+    const sunIcon   = btn?.querySelector('.theme-icon-sun');
+    const moonIcon  = btn?.querySelector('.theme-icon-moon');
+    const root      = document.documentElement;
+
+    // Apply stored preference (default: dark)
+    const saved = localStorage.getItem('vaultdrive-theme') || 'dark';
+    applyTheme(saved);
+
+    btn?.addEventListener('click', () => {
+      const current = root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      const next    = current === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      localStorage.setItem('vaultdrive-theme', next);
+    });
+
+    function applyTheme(theme) {
+      if (theme === 'light') {
+        root.setAttribute('data-theme', 'light');
+        // In light mode show moon so user can switch back to dark
+        if (sunIcon)  sunIcon.style.display  = 'none';
+        if (moonIcon) moonIcon.style.display = 'block';
+        // Update meta theme-color for browser chrome
+        document.querySelector('meta[name="theme-color"]')
+          ?.setAttribute('content', '#f0f4f9');
+      } else {
+        root.removeAttribute('data-theme');
+        // In dark mode show sun so user can switch to light
+        if (sunIcon)  sunIcon.style.display  = 'block';
+        if (moonIcon) moonIcon.style.display = 'none';
+        document.querySelector('meta[name="theme-color"]')
+          ?.setAttribute('content', '#070b12');
+      }
+    }
+  })();
+</script>
+
+</body>
+</html>

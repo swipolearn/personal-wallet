@@ -1,0 +1,18 @@
+# VaultDrive — .gitignore
+# Protect secrets from being committed to public repositories
+
+# Environment variables and config with secrets
+.env
+js/config.js
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor directories
+.vscode/
+.idea/
+
+# Logs
+*.log
